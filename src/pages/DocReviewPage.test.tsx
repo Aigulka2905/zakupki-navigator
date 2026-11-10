@@ -20,6 +20,31 @@ import DocReviewPage from "./DocReviewPage";
 afterEach(() => { vi.useRealTimers(); get.mockReset(); hookOverride = null; });
 
 describe("DocReviewPage", () => {
+  it("посторонний файл исключён; нет зелёного результата и отметки о проверке по законам", async () => {
+    get.mockResolvedValueOnce({ data: { id: "unrelated", status: "completed", analysisResult: {
+      reviewStatus: "not_applicable", overallRisk: "не определён", summary: "Загружен посторонний документ.", mode: "223", risks: [], policy: null,
+      files: [{ name: "Дневник.txt", kind: "text", checked: "excluded", chars: 1000, note: "Посторонний документ." }],
+    } } });
+    render(<MemoryRouter initialEntries={["/doc-review?id=unrelated"]}><DocReviewPage /></MemoryRouter>);
+    expect(await screen.findByText("исключён")).toBeInTheDocument();
+    expect(screen.getAllByText("Загружен посторонний документ.").length).toBeGreaterThan(0);
+    expect(screen.queryByText(/Явных рисков не выявлено/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/· проверено по:/)).not.toBeInTheDocument();
+  });
+
+  it("непроверенные пункты Положения видны отдельно от подтверждённых противоречий", async () => {
+    get.mockResolvedValueOnce({ data: { id: "partial", status: "completed", analysisResult: {
+      reviewStatus: "partial", overallRisk: "не определён", summary: "Проверка выполнена не полностью.", risks: [],
+      policy: { fileName: "Положение.txt", rules: 2, checks: [
+        { id: "P1", clause: "2.2", rule: "Допустимый способ", quote: "Выше порога — аукцион.", status: "no_contradiction", reason: "Выбран аукцион." },
+        { id: "P2", clause: "4.2", rule: "Сложное условие", quote: "Полный текст условия.", status: "needs_review", reason: "Нужна ручная сверка." },
+      ] },
+    } } });
+    render(<MemoryRouter initialEntries={["/doc-review?id=partial"]}><DocReviewPage /></MemoryRouter>);
+    expect(await screen.findByText(/Сверка с Положением: правил 2, требуют ручной проверки 1/)).toBeInTheDocument();
+    expect(screen.getByText(/ручная сверка — Нужна ручная сверка/)).toBeInTheDocument();
+    expect(screen.queryByText(/Явных рисков не выявлено/)).not.toBeInTheDocument();
+  });
   it("незавершённая проверка из «Истории»: прогресс, затем результат с файлами", async () => {
     vi.useFakeTimers({ shouldAdvanceTime: true });
     get
@@ -42,6 +67,17 @@ describe("DocReviewPage", () => {
     get.mockResolvedValueOnce({ data: { id: "a2", status: "failed", analysisResult: { error: "Не удалось извлечь текст ни из одного файла" } } });
     render(<MemoryRouter initialEntries={["/doc-review?id=a2"]}><DocReviewPage /></MemoryRouter>);
     expect(await screen.findByText(/Не удалось извлечь текст ни из одного файла/)).toBeInTheDocument();
+  });
+
+  it("неподтверждённые цитаты не показываются как отсутствие рисков", async () => {
+    get.mockResolvedValueOnce({ data: { id: "uncertain", status: "completed", analysisResult: {
+      overallRisk: "не определён", summary: "Требуется ручная проверка.", risks: [],
+      coverage: { notes: ["Не проверены выводы по 1 замечаниям ИИ: цитаты не найдены в исходном фрагменте."] },
+    } } });
+    render(<MemoryRouter initialEntries={["/doc-review?id=uncertain"]}><DocReviewPage /></MemoryRouter>);
+    expect(await screen.findByText(/Общий риск: не определён/)).toBeInTheDocument();
+    expect(screen.getByText(/Не удалось подтвердить замечания/)).toBeInTheDocument();
+    expect(screen.queryByText(/Явных рисков не выявлено/)).not.toBeInTheDocument();
   });
 
   it("ошибка start(): текст виден, остаёмся на шаге загрузки, reset не вызван", async () => {
@@ -115,7 +151,7 @@ describe("DocReviewPage", () => {
     render(<MemoryRouter initialEntries={["/doc-review?id=p1"]}><DocReviewPage /></MemoryRouter>);
     expect(await screen.findByText("Положение о закупке п. 8.1")).toBeInTheDocument();
     expect(screen.getByText(/«Размер обеспечения заявки не может превышать двух процентов»/)).toBeInTheDocument();
-    expect(screen.getByText(/сверено с Положением о закупке «Положение_МУП\.pdf»/)).toBeInTheDocument();
+    expect(screen.getByText(/сверка по правилам Положения «Положение_МУП\.pdf»/)).toBeInTheDocument();
   });
 
   it("до запуска: Положение разобрано — с ним пойдёт сверка; не загружено — ссылка на профиль", async () => {

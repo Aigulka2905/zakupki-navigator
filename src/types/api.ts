@@ -361,7 +361,7 @@ export interface PackageFileReport {
   name: string;
   kind: "text" | "drawing" | "scan" | "error";
   chars: number;
-  checked: "ai" | "brand-scan" | "none" | "over-limit";
+  checked: "ai" | "brand-scan" | "none" | "over-limit" | "excluded";
   note?: string;
 }
 

@@ -13,6 +13,8 @@ import { CoverageNotes, coverageNotesHtml, type Coverage } from "@/components/Co
 import { PackageUploader } from "@/components/PackageUploader";
 import { JobProgressCard } from "@/components/JobProgressCard";
 import { PackageReport } from "@/components/PackageReport";
+import { PolicyComparison } from "@/components/PolicyComparison";
+import { policyComparisonHtml, type PolicyCheck } from "@/lib/policy-comparison";
 import { usePackageUpload } from "@/hooks/usePackageUpload";
 import { fetchProcurementPolicy } from "@/lib/procurement-policy";
 import type { JobProgress, PackageFileReport, ProcurementPolicy } from "@/types/api";
@@ -20,7 +22,7 @@ import type { JobProgress, PackageFileReport, ProcurementPolicy } from "@/types/
 interface Citation { kind?: string; title?: string; law?: string; article?: string; docNumber?: string; authority?: string; url?: string; quote?: string; }
 interface Risk { title: string; severity: string; place: string; why: string; fix: string; topic?: string; confidence?: string; citations?: Citation[]; file?: string; policyRule?: string; }
 // policy — с каким Положением о закупке сверена документация (223-ФЗ).
-interface ReviewResult { overallRisk: string; summary: string; risks: Risk[]; mode?: string; coverage?: Coverage | null; files?: PackageFileReport[]; error?: string; policy?: { fileName: string; rules: number; updatedAt?: string | null } | null; }
+interface ReviewResult { overallRisk: string; summary: string; risks: Risk[]; reviewStatus?: "completed" | "partial" | "not_applicable" | "insufficient_data"; mode?: string; coverage?: Coverage | null; files?: PackageFileReport[]; error?: string; policy?: { fileName: string; rules: number; checks?: PolicyCheck[]; updatedAt?: string | null } | null; }
 interface AnalysisRecord { id: string; status: "processing" | "completed" | "failed"; progress?: JobProgress | null; analysisResult?: ReviewResult | null; }
 
 const MODE_LAWS: Record<string, string> = {
@@ -51,6 +53,10 @@ function overallStyle(s: string) {
 }
 
 const esc = (s: unknown) => String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+const notReviewed = (r: ReviewResult) => ["not_applicable", "insufficient_data"].includes(r.reviewStatus ?? "");
+const emptyResultText = (r: ReviewResult) => notReviewed(r) ? r.summary
+  : r.overallRisk === "не определён" ? "Не удалось подтвердить замечания или завершить сверку. Требуется ручная проверка документации."
+    : "Явных рисков не выявлено. Всё равно проверьте документацию по внутреннему регламенту.";
 function buildHtml(r: ReviewResult): string {
   const rows = r.risks.map((x, i) => {
     // У пункта Положения о закупке ссылки нет — основание держится на цитате.
@@ -67,10 +73,11 @@ function buildHtml(r: ReviewResult): string {
     .cov{margin:6px 0;padding:6px 8px;border:1px solid #f0d58a;background:#fff8e6;color:#7a5200;font-size:10px}</style></head><body>
     <h1>Проверка документации на риски нарушений и обжалования</h1>
     <div>Общий риск: <span class="badge">${esc(r.overallRisk)}</span></div>
-    ${r.policy ? `<div class="s">Сверено с Положением о закупке «${esc(r.policy.fileName)}»</div>` : ""}
+    ${r.policy ? `<div class="s">Сверка по извлечённым правилам Положения «${esc(r.policy.fileName)}»</div>` : ""}
     ${r.summary ? `<p>${esc(r.summary)}</p>` : ""}
     ${coverageNotesHtml(r.coverage, esc)}
-    <table><thead><tr><th style="width:28px">№</th><th style="width:34%">Риск</th><th>Обоснование, нормы и как исправить</th></tr></thead><tbody>${rows || "<tr><td colspan=3>Риски не выявлены</td></tr>"}</tbody></table>
+    ${policyComparisonHtml(r.policy?.checks, esc)}
+    <table><thead><tr><th style="width:28px">№</th><th style="width:34%">Риск</th><th>Обоснование, нормы и как исправить</th></tr></thead><tbody>${rows || `<tr><td colspan=3>${esc(emptyResultText(r))}</td></tr>`}</tbody></table>
     <div class="foot">Сформировано в ZakupkiAI. Основания приведены со ссылками на нормы; итоговое решение принимает заказчик. Спорные моменты согласуйте с юристом.</div>
   </body></html>`;
 }
@@ -199,7 +206,7 @@ export default function DocReviewPage() {
             ))}
           </div>
 
-          {mode === "223" && policy !== undefined && (
+          {!analysisId && mode === "223" && policy !== undefined && (
             <div className="mt-3 flex items-start gap-2 rounded-lg border border-indigo-500/15 bg-indigo-500/5 px-3 py-2 text-xs text-foreground/80">
               <Scale className="mt-0.5 h-3.5 w-3.5 shrink-0 text-indigo-500" />
               {policy?.status === "ready" ? (
@@ -272,12 +279,12 @@ export default function DocReviewPage() {
                 <span className={`inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1 text-sm font-semibold ${ov.cls}`}>
                   <ov.Icon className="h-4 w-4" /> Общий риск: {result.overallRisk}
                 </span>
-                <span className="text-xs text-muted-foreground">выявлено рисков: {result.risks.length}</span>
-                {result.mode && MODE_LAWS[result.mode] && (
+                <span className="text-xs text-muted-foreground">{notReviewed(result) ? "проверка не выполнена" : `выявлено рисков: ${result.risks.length}`}</span>
+                {!notReviewed(result) && result.mode && MODE_LAWS[result.mode] && (
                   <span className="text-[11px] text-muted-foreground">· проверено по: {MODE_LAWS[result.mode]}</span>
                 )}
                 {result.policy && (
-                  <span className="text-[11px] text-muted-foreground">· сверено с Положением о закупке «{result.policy.fileName}»</span>
+                  <span className="text-[11px] text-muted-foreground">· сверка по правилам Положения «{result.policy.fileName}»</span>
                 )}
               </div>
               <Button size="sm" variant="outline" className="text-xs" onClick={downloadPdf}>
@@ -285,15 +292,20 @@ export default function DocReviewPage() {
               </Button>
             </div>
 
-            {result.summary && <p className="rounded-lg bg-primary-soft px-4 py-3 text-sm">{result.summary}</p>}
+            {result.summary && <p className={`rounded-lg px-4 py-3 text-sm ${notReviewed(result) ? "bg-amber-500/10 text-amber-800 dark:text-amber-300" : "bg-primary-soft"}`}>{result.summary}</p>}
 
-            <CoverageNotes coverage={result.coverage} />
+            {!notReviewed(result) && <CoverageNotes coverage={result.coverage} />}
 
             <PackageReport files={result.files} />
+            <PolicyComparison checks={result.policy?.checks} />
 
             {result.risks.length === 0 ? (
-              <div className="flex items-center gap-2 rounded-lg bg-emerald-500/10 px-4 py-3 text-sm text-emerald-700 dark:text-emerald-400">
-                <CheckCircle2 className="h-4 w-4" /> Явных рисков не выявлено. Всё равно проверьте документацию по внутреннему регламенту.
+              notReviewed(result) ? null : result.overallRisk === "не определён" ? (
+                <div className="flex items-center gap-2 rounded-lg bg-amber-500/10 px-4 py-3 text-sm text-amber-800 dark:text-amber-300">
+                  <AlertTriangle className="h-4 w-4" /> {emptyResultText(result)}
+                </div>
+              ) : <div className="flex items-center gap-2 rounded-lg bg-emerald-500/10 px-4 py-3 text-sm text-emerald-700 dark:text-emerald-400">
+                <CheckCircle2 className="h-4 w-4" /> {emptyResultText(result)}
               </div>
             ) : (
               <div className="space-y-3">
@@ -349,9 +361,9 @@ export default function DocReviewPage() {
               </div>
             )}
 
-            <p className="text-[11px] text-muted-foreground border-t border-border pt-2">
+            {!notReviewed(result) && <p className="text-[11px] text-muted-foreground border-t border-border pt-2">
               ⚖ К находкам приведены основания со ссылками на нормы — проверьте их по первоисточнику. Итоговое решение о публикации принимает заказчик; спорные моменты согласуйте с юристом.
-            </p>
+            </p>}
           </Card>
         )}
       </div>

@@ -10,6 +10,7 @@ const CHECKED: Record<PackageFileReport["checked"], { label: string; cls: string
   "brand-scan": { label: "поиск марок", cls: "bg-indigo-100 text-indigo-800 dark:bg-indigo-900/30 dark:text-indigo-300" },
   "over-limit": { label: "не проверен", cls: AMBER },
   none: { label: "не проверен", cls: AMBER },
+  excluded: { label: "исключён", cls: AMBER },
 };
 
 // «Что проверено»: как обработан каждый файл пакета — чтобы не казалось, что
