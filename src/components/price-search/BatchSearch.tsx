@@ -188,10 +188,10 @@ export function BatchSearch() {
           <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
             <label className="flex flex-1 cursor-pointer items-center gap-2 rounded-lg border border-dashed border-border px-3 py-2 text-sm hover:border-primary/40">
               <Upload className="h-4 w-4 shrink-0 text-primary" />
-              <span className="truncate text-muted-foreground">{file ? file.name : "Файл .xlsx — шаблон или своя таблица с колонкой «Наименование»"}</span>
+              <span className="truncate text-muted-foreground">{file ? file.name : "Файл .xls или .xlsx — шаблон или своя таблица с колонкой «Наименование»"}</span>
               <input
                 type="file"
-                accept=".xlsx"
+                accept=".xls,.xlsx"
                 className="hidden"
                 aria-label="Файл списка товаров"
                 onChange={(e) => setFile(e.target.files?.[0] ?? null)}

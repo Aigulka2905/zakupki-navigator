@@ -7,15 +7,15 @@ export const PACKAGE_LIMITS = {
   maxParticipants: 20,
 } as const;
 
-export const PACKAGE_ACCEPT = ".pdf,.doc,.docx,.xls,.xlsx,.txt,.csv";
-const ALLOWED = /\.(pdf|docx?|xlsx?|txt|csv)$/i;
+export const PACKAGE_ACCEPT = ".pdf,.doc,.docx,.xls,.xlsx,.rtf,.txt,.csv";
+const ALLOWED = /\.(pdf|docx?|xlsx?|rtf|txt|csv)$/i;
 
 /** Почему файл нельзя добавить в пакет, или null. */
 export function rejectReason(
   file: { name: string; size: number },
   current: { count: number; totalBytes: number },
 ): string | null {
-  if (!ALLOWED.test(file.name)) return "Формат не поддерживается: нужен PDF, DOC, DOCX, XLS, XLSX, TXT или CSV";
+  if (!ALLOWED.test(file.name)) return "Формат не поддерживается: нужен PDF, DOC, DOCX, XLS, XLSX, RTF, TXT или CSV";
   if (file.size > PACKAGE_LIMITS.maxFileBytes) return "Файл больше 50 МБ";
   if (current.count >= PACKAGE_LIMITS.maxFiles) return "В пакете не больше 50 файлов";
   if (current.totalBytes + file.size > PACKAGE_LIMITS.maxTotalBytes) return "Общий объём пакета — не больше 1 ГБ";

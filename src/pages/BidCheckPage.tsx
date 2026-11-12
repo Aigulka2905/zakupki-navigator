@@ -163,8 +163,8 @@ export default function BidCheckPage() {
               <label className="text-sm font-medium">Документация закупки (ТЗ)</label>
               <label className="mt-1 flex cursor-pointer items-center gap-2 rounded-lg border border-dashed border-border px-3 py-3 text-sm hover:border-primary/40">
                 <FileText className="h-4 w-4 text-primary shrink-0" />
-                <span className="truncate text-muted-foreground">{specFiles.length ? `Файлов: ${specFiles.length}` : "Выберите файлы (PDF, DOCX, XLSX, TXT)"}</span>
-                <input type="file" multiple accept=".pdf,.doc,.docx,.xls,.xlsx,.txt,.csv" className="hidden"
+                <span className="truncate text-muted-foreground">{specFiles.length ? `Файлов: ${specFiles.length}` : "Выберите файлы (PDF, DOC/DOCX, XLS/XLSX, RTF, TXT, CSV)"}</span>
+                <input type="file" multiple accept=".pdf,.doc,.docx,.xls,.xlsx,.rtf,.txt,.csv" className="hidden"
                   onChange={(e) => setSpecFiles(Array.from(e.target.files ?? []))} />
               </label>
             </div>
@@ -173,7 +173,7 @@ export default function BidCheckPage() {
               <label className="mt-1 flex cursor-pointer items-center gap-2 rounded-lg border border-dashed border-border px-3 py-3 text-sm hover:border-primary/40">
                 <Upload className="h-4 w-4 text-primary shrink-0" />
                 <span className="truncate text-muted-foreground">{bidFiles.length ? `Файлов: ${bidFiles.length}` : "Выберите файлы заявки"}</span>
-                <input type="file" multiple accept=".pdf,.doc,.docx,.xls,.xlsx,.txt,.csv" className="hidden"
+                <input type="file" multiple accept=".pdf,.doc,.docx,.xls,.xlsx,.rtf,.txt,.csv" className="hidden"
                   onChange={(e) => setBidFiles(Array.from(e.target.files ?? []))} />
               </label>
             </div>
@@ -197,7 +197,7 @@ export default function BidCheckPage() {
               {loading ? <Loader2 className="mr-1.5 h-4 w-4 animate-spin" /> : <ShieldCheck className="mr-1.5 h-4 w-4" />}
               Проверить заявку
             </Button>
-            <p className="mt-1.5 text-xs text-muted-foreground">Обычно несколько секунд; большие документы проверяются по частям — до нескольких минут. Поддержка: PDF, DOCX, XLSX, TXT.</p>
+            <p className="mt-1.5 text-xs text-muted-foreground">Обычно несколько секунд; большие документы проверяются по частям — до нескольких минут. Поддержка: PDF, DOC/DOCX, XLS/XLSX, RTF, TXT, CSV.</p>
           </div>
         </Card>
 

@@ -958,7 +958,7 @@ function LegalRow({ doc }: { doc: LegalDocument }) {
               label/htmlFor. Здесь у связки был и второй изъян — disabled со
               shadcn-кнопки попадал на <label>, где этот атрибут не действует,
               поэтому во время переигестии кнопку можно было нажать повторно. */}
-          <input ref={reingestFileRef} type="file" accept=".pdf,.txt,.doc,.docx" className="hidden" onChange={onFile} />
+          <input ref={reingestFileRef} type="file" accept=".pdf,.doc,.docx,.xls,.xlsx,.rtf,.txt,.csv" className="hidden" onChange={onFile} />
           <Button type="button" size="sm" variant="outline" className="h-7 gap-1 text-[11px]"
             disabled={reingest.isPending} onClick={() => reingestFileRef.current?.click()}>
             {reingest.isPending ? <RefreshCw className="h-3.5 w-3.5 animate-spin" /> : <Upload className="h-3.5 w-3.5" />}
@@ -1122,7 +1122,7 @@ function LegalCorpusTab() {
                 странице условие не держалось, и кнопка не реагировала. Прямой
                 вызов .click() от этого не зависит; заодно это настоящая
                 <button>, а значит корректные фокус, Enter/Space и disabled. */}
-            <input ref={addFileRef} type="file" accept=".pdf,.txt,.doc,.docx" className="hidden"
+            <input ref={addFileRef} type="file" accept=".pdf,.doc,.docx,.xls,.xlsx,.rtf,.txt,.csv" className="hidden"
               onChange={(e) => setFile(e.target.files?.[0] ?? null)} />
             <Button type="button" size="sm" variant="outline" className="h-8 gap-1 text-xs"
               onClick={() => addFileRef.current?.click()}>

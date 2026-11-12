@@ -137,13 +137,13 @@ function Dropzone({ onFile }: { onFile: (f: File) => void }) {
           Перетащите файл или нажмите для выбора
         </p>
         <p className="mt-1 text-sm text-muted-foreground">
-          PDF, DOCX, TXT — до 50 МБ
+          PDF, DOC/DOCX, XLS/XLSX, RTF, TXT, CSV — до 50 МБ
         </p>
       </div>
       <input
         ref={inputRef}
         type="file"
-        accept=".pdf,.docx,.doc,.txt"
+        accept=".pdf,.doc,.docx,.xls,.xlsx,.rtf,.txt,.csv"
         className="hidden"
         onChange={(e) => { const f = e.target.files?.[0]; if (f) onFile(f); }}
       />
@@ -498,7 +498,7 @@ const DocumentAnalysis = () => {
                 <Dropzone onFile={handleFile} />
                 <div className="grid grid-cols-3 gap-3 text-center text-xs text-muted-foreground">
                   {[
-                    { icon: FileText, label: "PDF, DOCX, TXT" },
+                    { icon: FileText, label: "PDF, DOC/DOCX, XLS/XLSX, RTF, TXT, CSV" },
                     { icon: Sparkles, label: "AI-анализ по 223-ФЗ" },
                     { icon: CheckCircle2, label: "Список нарушений" },
                   ].map(({ icon: Icon, label }) => (

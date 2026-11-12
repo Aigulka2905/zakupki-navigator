@@ -38,7 +38,7 @@ export function PackageUploader({ items, onAdd, onRemove, onRetry, label, disabl
         } ${disabled ? "pointer-events-none opacity-60" : ""}`}
       >
         <Upload className="h-4 w-4 shrink-0 text-primary" />
-        <span className="truncate text-muted-foreground">{label ?? "Выберите файлы или перетащите их сюда (PDF, DOCX, XLSX, TXT)"}</span>
+        <span className="truncate text-muted-foreground">{label ?? "Выберите файлы или перетащите их сюда (PDF, DOC/DOCX, XLS/XLSX, RTF, TXT, CSV)"}</span>
         <input type="file" multiple accept={PACKAGE_ACCEPT} className="hidden" disabled={disabled}
           onChange={(e) => { onAdd(Array.from(e.target.files ?? [])); e.target.value = ""; }} />
       </label>

@@ -8,6 +8,9 @@ describe("rejectReason", () => {
   it("принимает документы допустимых форматов", () => {
     expect(rejectReason({ name: "ТЗ.PDF", size: 10 }, empty)).toBeNull();
     expect(rejectReason({ name: "Смета.xlsx", size: 10 }, empty)).toBeNull();
+    for (const name of ['Документация.DOC', 'Смета.XLS', 'Положение.RTF']) {
+      expect(rejectReason({ name, size: 10 }, empty)).toBeNull();
+    }
   });
   it("отказ: формат, размер файла, число файлов, объём пакета", () => {
     expect(rejectReason({ name: "чертёж.dwg", size: 10 }, empty)).toMatch(/Формат/);

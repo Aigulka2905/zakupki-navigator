@@ -192,8 +192,8 @@ export default function NmckPage() {
                 <label className="text-sm font-medium">Спецификация (опционально)</label>
                 <label className="mt-1 flex cursor-pointer items-center gap-2 rounded-lg border border-dashed border-border px-3 py-3 text-sm hover:border-primary/40">
                   <FileText className="h-4 w-4 text-primary shrink-0" />
-                  <span className="truncate text-muted-foreground">{specFiles.length ? `Файлов: ${specFiles.length}` : "Позиции и количество (PDF, DOCX, XLSX)"}</span>
-                  <input type="file" multiple accept=".pdf,.doc,.docx,.xls,.xlsx,.txt,.csv" className="hidden" onChange={(e) => setSpecFiles(Array.from(e.target.files ?? []))} />
+                  <span className="truncate text-muted-foreground">{specFiles.length ? `Файлов: ${specFiles.length}` : "Позиции и количество (PDF, DOC/DOCX, XLS/XLSX, RTF)"}</span>
+                  <input type="file" multiple accept=".pdf,.doc,.docx,.xls,.xlsx,.rtf,.txt,.csv" className="hidden" onChange={(e) => setSpecFiles(Array.from(e.target.files ?? []))} />
                 </label>
               </div>
               <div>
@@ -201,7 +201,7 @@ export default function NmckPage() {
                 <label className="mt-1 flex cursor-pointer items-center gap-2 rounded-lg border border-dashed border-border px-3 py-3 text-sm hover:border-primary/40">
                   <Upload className="h-4 w-4 text-primary shrink-0" />
                   <span className="truncate text-muted-foreground">{kpFiles.length ? `Файлов: ${kpFiles.length}` : "Загрузите КП поставщиков"}</span>
-                  <input type="file" multiple accept=".pdf,.doc,.docx,.xls,.xlsx,.txt,.csv" className="hidden" onChange={(e) => setKpFiles(Array.from(e.target.files ?? []))} />
+                  <input type="file" multiple accept=".pdf,.doc,.docx,.xls,.xlsx,.rtf,.txt,.csv" className="hidden" onChange={(e) => setKpFiles(Array.from(e.target.files ?? []))} />
                 </label>
               </div>
             </div>

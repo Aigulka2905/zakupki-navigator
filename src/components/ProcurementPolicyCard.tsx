@@ -144,7 +144,7 @@ export function ProcurementPolicyCard() {
             <input
               ref={fileRef}
               type="file"
-              accept=".pdf,.doc,.docx,.txt"
+              accept=".pdf,.doc,.docx,.xls,.xlsx,.rtf,.txt,.csv"
               className="hidden"
               onChange={(e) => { const f = e.target.files?.[0]; if (f) upload.mutate(f); }}
             />

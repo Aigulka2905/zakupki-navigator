@@ -195,7 +195,7 @@ export default function BidEvaluationPage() {
                 <PackageUploader
                   items={pkg.items.filter((i) => i.role === "spec")}
                   onAdd={(files) => pkg.add(files, "spec")} onRemove={pkg.remove} onRetry={pkg.retry}
-                  label="Выберите файлы документации (PDF, DOCX, XLSX, TXT)" disabled={starting} />
+                  label="Выберите файлы документации (PDF, DOC/DOCX, XLS/XLSX, RTF, TXT, CSV)" disabled={starting} />
               </div>
             </div>
 

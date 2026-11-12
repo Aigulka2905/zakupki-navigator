@@ -389,7 +389,7 @@ function UploadModal({
             <input
               ref={fileRef}
               type="file"
-              accept=".pdf,.docx,.doc,.txt"
+              accept=".pdf,.doc,.docx,.xls,.xlsx,.rtf,.txt,.csv"
               className="hidden"
               onChange={(e) => setFile(e.target.files?.[0] ?? null)}
             />
@@ -412,7 +412,7 @@ function UploadModal({
               <>
                 <Upload className="h-8 w-8 text-muted-foreground" />
                 <span className="text-sm text-muted-foreground">
-                  PDF, DOCX, TXT — перетащите или нажмите
+                  PDF, DOC/DOCX, XLS/XLSX, RTF, TXT, CSV — перетащите или нажмите
                 </span>
               </>
             )}

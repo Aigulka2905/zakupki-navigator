@@ -519,7 +519,7 @@ function fmtBytes(n: number) {
 
 // ─── Chat documents panel ─────────────────────────────────────────────────────
 
-const ALLOWED_EXTS = ".pdf,.doc,.docx,.txt";
+const ALLOWED_EXTS = ".pdf,.doc,.docx,.xls,.xlsx,.rtf,.txt,.csv";
 const MAX_SIZE_BYTES = 5 * 1024 * 1024;
 
 function ChatDocsPanel({
@@ -589,7 +589,7 @@ function ChatDocsPanel({
         >
           <Paperclip className={cn("h-6 w-6", dragging ? "text-indigo-400" : "text-muted-foreground/30")} />
           <p className="text-[11px] text-muted-foreground/50 leading-relaxed">
-            Перетащите или нажмите<br />PDF, DOCX, TXT · до 5 МБ
+            Перетащите или нажмите<br />PDF, DOC/DOCX, XLS/XLSX, RTF, TXT, CSV · до 5 МБ
           </p>
         </div>
       )}
@@ -964,9 +964,10 @@ const ChatPage = () => {
                     {doc.status === "processing" && <Loader2 className="h-3 w-3 animate-spin" />}
                     {doc.status === "ready"      && <CheckCircle2 className="h-3 w-3" />}
                     {doc.status === "failed"     && <XCircle className="h-3 w-3" />}
-                    <span className="max-w-[140px] truncate" title={doc.fileName}>
+                    <span className="max-w-[140px] truncate" title={doc.errorMessage ? `${doc.fileName}: ${doc.errorMessage}` : doc.fileName}>
                       {doc.fileName}
                     </span>
+                    {doc.status === "failed" && <span title={doc.errorMessage ?? undefined}>Не прочитан</span>}
                     <button
                       onClick={() => doDetach(doc.id)}
                       className="ml-0.5 rounded-full p-0.5 hover:bg-black/10 dark:hover:bg-white/10"
@@ -1012,7 +1013,7 @@ const ChatPage = () => {
                 type="button"
                 disabled={attaching || chatDocs.length >= 10}
                 onClick={() => attachInputRef.current?.click()}
-                title="Прикрепить документ (PDF, DOCX, TXT · до 5 МБ)"
+                title="Прикрепить документ (PDF, DOC/DOCX, XLS/XLSX, RTF, TXT, CSV · до 5 МБ)"
                 className={cn(
                   "mb-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg transition-all",
                   attaching || chatDocs.length >= 10
