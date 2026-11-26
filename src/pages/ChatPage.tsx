@@ -16,6 +16,7 @@ import apiClient from "@/lib/api-client";
 import type { ChatMessage, ChatResponse, Procurement, Document, ChatDocument } from "@/types/api";
 import { sessionTitle } from "@/lib/chat-session";
 import { priceLabel } from "@/lib/money";
+import { useEntryPlatform } from "@/hooks/usePlatformMaterials";
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -60,7 +61,7 @@ async function sendMessage(payload: {
   sessionId?: string;
   procurementId?: string;
   docId?: string;
-  // «Вопрос по работе на площадке»: ответ только по инструкциям «Торги РФ» со скриншотами.
+  // «Вопрос по работе на площадке»: ответ только по инструкциям площадки входа.
   topic?: "platform";
 }): Promise<ChatResponse> {
   const { data } = await apiClient.post<ChatResponse>("/assistant/chat", payload);
@@ -206,7 +207,7 @@ function EmptyState({
         ))}
       </div>
 
-      {/* Вопрос по работе на площадке: включает режим инструкций «Торги РФ» */}
+      {/* Вопрос по работе на площадке: включает режим материалов площадки входа */}
       <button
         type="button"
         onClick={onPlatform}
@@ -218,7 +219,7 @@ function EmptyState({
         <div className="min-w-0">
           <div className="text-[12px] font-semibold text-foreground">Вопрос по работе на площадке</div>
           <div className="mt-0.5 text-[11px] text-muted-foreground/70 leading-tight">
-            Как подать заявку, найти протокол, подписать договор — пошагово со скриншотами «Торги РФ»
+            Как подать заявку, найти протокол, подписать договор — по материалам вашей площадки
           </div>
         </div>
         <ChevronRight className="ml-auto h-4 w-4 shrink-0 text-indigo-400/60 group-hover:text-indigo-400 transition-colors" />
@@ -234,11 +235,13 @@ function ContextCard({
   knowledgeDoc,
   historyLoading,
   platformMode,
+  platformLabel,
 }: {
   procurement?: Procurement;
   knowledgeDoc?: Document;
   historyLoading: boolean;
   platformMode: boolean;
+  platformLabel: string;
 }) {
   if (procurement) {
     const days = Math.floor((new Date(procurement.applicationDeadline).getTime() - Date.now()) / 86_400_000);
@@ -325,7 +328,7 @@ function ContextCard({
         <span className="text-[11px] font-semibold uppercase tracking-[0.1em] text-muted-foreground/60">Режим</span>
       </div>
       <div className="space-y-2">
-        <div className="text-[13px] font-semibold text-foreground">{platformMode ? "Работа на площадке «Торги РФ»" : "223-ФЗ / 44-ФЗ"}</div>
+        <div className="text-[13px] font-semibold text-foreground">{platformMode ? platformLabel : "223-ФЗ / 44-ФЗ"}</div>
         <div className="flex items-center gap-1.5 text-[11px] text-muted-foreground/60">
           <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 animate-pulse" />
           {historyLoading ? "Загрузка..." : "Ассистент готов"}
@@ -352,7 +355,7 @@ function QuickActionsPanel({ actions, onSelect, onPlatform }: { actions: QuickAc
           </div>
           <div className="min-w-0">
             <div className="text-[12px] font-medium text-foreground truncate">Работа на площадке</div>
-            <div className="text-[10px] text-muted-foreground/50 truncate">Инструкции «Торги РФ» со скриншотами</div>
+            <div className="text-[10px] text-muted-foreground/50 truncate">Инструкции площадки входа</div>
           </div>
           <ChevronRight className="h-3.5 w-3.5 shrink-0 text-muted-foreground/30 group-hover:text-indigo-400 transition-colors" />
         </button>
@@ -686,8 +689,10 @@ const ChatPage = () => {
   >([]);
   const scrollRef = useRef<HTMLDivElement>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
-  // Режим «Вопрос по работе на площадке»: ответы только по инструкциям «Торги РФ».
+  // Режим «Вопрос по работе на площадке»: ответы только по материалам площадки входа.
   const [platformMode, setPlatformMode] = useState(false);
+  const { data: entryPlatform } = useEntryPlatform();
+  const platformLabel = entryPlatform?.platform ? `Площадка: ${entryPlatform.platform.name}` : "Площадка входа не определена";
   const attachInputRef = useRef<HTMLInputElement>(null);
   const autoQueryRef  = useRef(searchParams.get('q') ?? '');
   const autoSentRef   = useRef(false);
@@ -890,7 +895,7 @@ const ChatPage = () => {
 
   const pageSubtitle = isSending
     ? "Думает..."
-    : `Онлайн · ${procurement ? `Закупка №${procurement.number}` : platformMode ? "Режим: работа на площадке «Торги РФ»" : "Режим 223-ФЗ / 44-ФЗ"}`;
+    : `Онлайн · ${procurement ? `Закупка №${procurement.number}` : platformMode ? `Режим: ${platformLabel}` : "Режим 223-ФЗ / 44-ФЗ"}`;
 
   return (
     <AppLayout title={pageTitle} subtitle={pageSubtitle}>
@@ -986,7 +991,7 @@ const ChatPage = () => {
                 type="button"
                 onClick={() => setPlatformMode((v) => !v)}
                 aria-pressed={platformMode}
-                title="Ответ — по инструкциям площадки «Торги РФ», со скриншотами шагов"
+                title="Ответ — по материалам площадки, с которой выполнен вход"
                 className={cn(
                   "inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-[11px] font-medium transition-all",
                   platformMode
@@ -999,7 +1004,7 @@ const ChatPage = () => {
                 {platformMode && <X className="h-3 w-3 opacity-70" />}
               </button>
               {platformMode && (
-                <span className="text-[10px] text-muted-foreground/60">Ответ — по инструкциям «Торги РФ» со скриншотами</span>
+                <span className="text-[10px] text-muted-foreground/60">{entryPlatform?.platform ? `${platformLabel} · ${entryPlatform.audience === 'participant' ? 'Участник' : entryPlatform.audience === 'customer' ? 'Заказчик' : 'Все роли'}` : 'Войдите через кабинет площадки для ответа по её материалам'}</span>
               )}
             </div>
 
@@ -1077,7 +1082,7 @@ const ChatPage = () => {
             {/* Footer hint */}
             <p className="mt-2 text-center text-[10px] text-muted-foreground/30">
               {platformMode
-                ? "Ответы — по инструкциям площадки «Торги РФ» · Shift+Enter — новая строка"
+                ? "Ответы — по материалам площадки входа · Shift+Enter — новая строка"
                 : "Ответы сверяются с нормами 223-ФЗ и 44-ФЗ · Shift+Enter — новая строка"}
             </p>
           </div>
@@ -1091,6 +1096,7 @@ const ChatPage = () => {
             knowledgeDoc={knowledgeDoc}
             historyLoading={historyLoading}
             platformMode={platformMode}
+            platformLabel={platformLabel}
           />
 
           {/* Quick actions */}

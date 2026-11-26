@@ -300,6 +300,7 @@ export interface ApiError {
 // ── Admin ─────────────────────────────────────────────────────
 
 export interface AdminUser extends User {
+  entryPlatforms?: {code: string; name: string; baseUrl: string | null; profileType?: OrgType; lastLoginAt: string | null}[];
   emailVerified: boolean;
   blockedAt?: string | null;
   isOrgOwner?: boolean;

@@ -190,10 +190,11 @@ function UsersTab() {
   const [roleFilter, setRoleFilter] = useState("all");
   const [orgTypeFilter, setOrgTypeFilter] = useState("all");
   const [statusFilter, setStatusFilter] = useState("all");
+  const [platformFilter, setPlatformFilter] = useState("all");
   const PAGE_SIZE = 10;
 
   // Сброс на первую страницу при смене фильтров/поиска.
-  useEffect(() => { setPage(1); }, [search, roleFilter, orgTypeFilter, statusFilter]);
+  useEffect(() => { setPage(1); }, [search, roleFilter, orgTypeFilter, statusFilter, platformFilter]);
 
   const onVerify = (id: string) =>
     verify.mutate(id, {
@@ -229,6 +230,8 @@ function UsersTab() {
 
   const q = search.trim().toLowerCase();
   const filtered = users.filter((u) => {
+    if (platformFilter === "local" && u.entryPlatforms?.length) return false;
+    if (!["all", "local"].includes(platformFilter) && !u.entryPlatforms?.some((p) => p.code === platformFilter)) return false;
     if (roleFilter !== "all" && u.role !== roleFilter) return false;
     const ot = u.organization?.orgType ?? "participant";
     if (orgTypeFilter !== "all" && ot !== orgTypeFilter) return false;
@@ -249,6 +252,7 @@ function UsersTab() {
 
   return (
     <div className="space-y-3">
+    <div className="max-w-sm"><label htmlFor="user-platform-filter" className="text-xs text-muted-foreground">Площадка входа</label><select id="user-platform-filter" className="mt-1 h-9 w-full rounded-md border bg-background px-2 text-sm" value={platformFilter} onChange={(e) => setPlatformFilter(e.target.value)}><option value="all">Все площадки</option><option value="local">Без входа с площадки</option>{Array.from(new Map(users.flatMap((u) => u.entryPlatforms || []).map((p) => [p.code, p])).values()).map((p) => <option key={p.code} value={p.code}>{p.name} · {p.code}</option>)}</select></div>
     {/* Поиск и фильтры */}
     <div className="flex flex-wrap items-center gap-2">
       <div className="relative flex-1 min-w-[200px]">
@@ -294,6 +298,7 @@ function UsersTab() {
           <TableRow className="dark:border-white/[0.06] hover:bg-transparent">
             <TableHead className="text-xs font-semibold text-muted-foreground">Пользователь</TableHead>
             <TableHead className="text-xs font-semibold text-muted-foreground">Роль</TableHead>
+            <TableHead className="text-xs font-semibold text-muted-foreground">Вход с площадки</TableHead>
             <TableHead className="text-xs font-semibold text-muted-foreground">Тип орг.</TableHead>
             <TableHead className="text-xs font-semibold text-muted-foreground">Организация</TableHead>
             <TableHead className="text-xs font-semibold text-muted-foreground">Тариф</TableHead>
@@ -368,6 +373,7 @@ function UsersTab() {
                   )}
                 </TableCell>
 
+                <TableCell><div className="space-y-1">{user.entryPlatforms?.length ? user.entryPlatforms.map((p, i) => <div key={`${p.code}-${i}`} className="min-w-36 text-xs"><span className="font-medium">{p.name}</span><span className="ml-1 text-muted-foreground">({p.code})</span><p className="text-[10px] text-muted-foreground">{p.profileType === "participant" ? "Участник" : p.profileType === "customer" ? "Заказчик" : "Роль не определена"}{p.lastLoginAt ? ` · ${new Date(p.lastLoginAt).toLocaleString("ru-RU")}` : ""}</p></div>) : <span className="text-xs text-muted-foreground">Обычный вход</span>}</div></TableCell>
                 {/* Org type badge */}
                 <TableCell>
                   <Badge
@@ -491,7 +497,7 @@ function UsersTab() {
           })}
           {pageUsers.length === 0 && (
             <TableRow>
-              <TableCell colSpan={8} className="py-10 text-center text-sm text-muted-foreground">
+              <TableCell colSpan={9} className="py-10 text-center text-sm text-muted-foreground">
                 Ничего не найдено по заданным условиям
               </TableCell>
             </TableRow>
