@@ -39,6 +39,7 @@ const VerifyEmailPage = lazy(() => import("./pages/VerifyEmailPage.tsx"));
 const SsoCompletePage = lazy(() => import("./pages/SsoCompletePage.tsx"));
 const NotFound = lazy(() => import("./pages/NotFound.tsx"));
 const AdminPage = lazy(() => import("./pages/AdminPage.tsx"));
+const PlatformMaterialPage = lazy(() => import("./pages/PlatformMaterialPage.tsx"));
 const NationalRegimePage = lazy(() => import("./pages/NationalRegimePage.tsx"));
 const SubscriptionsPage = lazy(() => import("./pages/SubscriptionsPage.tsx"));
 
@@ -125,6 +126,7 @@ const App = () => (
           <Route path="/notifications" element={<ProtectedRoute><NotificationsPage /></ProtectedRoute>} />
           <Route path="/national-regime" element={<ProtectedRoute><NationalRegimePage /></ProtectedRoute>} />
           <Route path="/subscriptions" element={<ProtectedRoute><SubscriptionsPage /></ProtectedRoute>} />
+          <Route path="/platform-materials/:id" element={<ProtectedRoute><PlatformMaterialPage /></ProtectedRoute>} />
           <Route path="/admin" element={<AdminRoute><AdminPage /></AdminRoute>} />
 
           {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}

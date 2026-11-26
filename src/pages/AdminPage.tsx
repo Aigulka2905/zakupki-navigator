@@ -1,4 +1,5 @@
 import { AppLayout } from "@/components/AppLayout";
+import { PlatformMaterialsTab } from "@/components/admin/PlatformMaterialsTab";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import {
   Table,
@@ -1702,7 +1703,7 @@ export default function AdminPage() {
     <AppLayout title="Администрирование" subtitle="Управление пользователями и параметрами системы">
       <div className="p-4 md:p-6 space-y-6">
         <Tabs defaultValue={new URLSearchParams(window.location.search).get("tab") ?? "users"}>
-          <TabsList className="h-9 dark:bg-white/[0.04]">
+          <TabsList className="h-auto min-h-9 flex-wrap justify-start dark:bg-white/[0.04]">
             <TabsTrigger value="users" className="gap-1.5 text-xs">
               <Users className="h-3.5 w-3.5" />
               Пользователи
@@ -1711,6 +1712,7 @@ export default function AdminPage() {
               <Scale className="h-3.5 w-3.5" />
               Правовой корпус
             </TabsTrigger>
+            <TabsTrigger value="materials" className="gap-1.5 text-xs">Материалы площадки</TabsTrigger>
             <TabsTrigger value="invoices" className="gap-1.5 text-xs">
               <Receipt className="h-3.5 w-3.5" />
               Счета
@@ -1744,6 +1746,7 @@ export default function AdminPage() {
           <TabsContent value="legal" className="mt-4">
             <LegalCorpusTab />
           </TabsContent>
+          <TabsContent value="materials" className="mt-4"><PlatformMaterialsTab /></TabsContent>
 
           <TabsContent value="invoices" className="mt-4">
             <InvoicesTab />

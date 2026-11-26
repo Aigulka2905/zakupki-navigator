@@ -2,6 +2,10 @@ import { priceLabel } from "./money";
 
 // Подписи действий журнала (аудита) — общие для «Истории» и вкладки «Аудит» в админке.
 export const ACTION_LABELS: Record<string, string> = {
+  "platform_material.create":        "Загрузка материала площадки",
+  "platform_material.publish":       "Включение материала в ответы ИИ",
+  "platform_material.archive":       "Архивирование материала площадки",
+  "platform_material.retry":         "Повтор обработки материала площадки",
   "auth.login":                    "Вход в систему",
   "auth.login_failed":             "Неудачный вход",
   "auth.logout":                   "Выход из системы",
